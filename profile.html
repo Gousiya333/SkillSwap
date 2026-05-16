@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+/* Navbar */
+.navbar {
+    background: #2f3e46;
+    padding: 15px;
+    text-align: center;
+}
+
+.navbar a {
+    color: #cad2c5;
+    margin: 15px;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.navbar a:hover {
+    color: white;
+}
+
+/* Profile Card (MEDIUM SIZE) */
+.profile-card {
+    background: white;
+    width: 350px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* Profile Image */
+.profile-img {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+    border: 3px solid #84a98c;
+}
+
+/* Tags */
+.tag {
+    background: #dbeafe;
+    padding: 5px 10px;
+    border-radius: 8px;
+}
+
+/* Rating */
+.rating {
+    font-size: 18px;
+    margin-top: 8px;
+    color: #f4a261;
+}
+
+/* Buttons */
+.chat-btn, .back-btn {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.chat-btn {
+    background: #84a98c;
+    color: white;
+}
+
+.chat-btn:hover {
+    background: #52796f;
+}
+
+.back-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.back-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Review Section */
+.review-box {
+    width: 55%;
+    margin: 15px auto;
+}
+
+/* Review Card */
+.review {
+    background: white;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Form */
+textarea {
+    width: 90%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <a href="/">Home</a>
+
+    {% if session.get("user") %}
+        <a href="/users">Users</a>
+        <a href="/logout">Logout</a>
+    {% endif %}
+
+    <a href="/admin">Admin</a>
+</div>
+
+<!-- PROFILE -->
+<div class="profile-card">
+
+    {% if user.image %}
+        <img src="{{ url_for('static', filename='uploads/' + user.image) }}" class="profile-img">
+    {% else %}
+        <img src="https://via.placeholder.com/100" class="profile-img">
+    {% endif %}
+
+    <h2>{{ user.username }}</h2>
+
+    <p><b>Has:</b> <span class="tag">{{ user.have }}</span></p>
+    <p><b>Wants:</b> <span class="tag">{{ user.want }}</span></p>
+
+    <!-- ⭐ AVG RATING -->
+    <div class="rating">
+        ⭐ {{ avg }} / 5
+    </div>
+
+    <a href="/chat/{{ user.id }}">
+        <button class="chat-btn">Chat</button>
+    </a>
+
+    <br>
+    <a href="/users">
+        <button class="back-btn">Back</button>
+    </a>
+
+</div>
+
+<!-- FEEDBACK FORM -->
+<div class="review-box">
+
+{% if chat_exists and not already_reviewed %}
+    <div class="review">
+        <h3>Give Feedback</h3>
+
+        <form method="POST">
+            <select name="rating" required>
+                <option value="5">⭐⭐⭐⭐⭐</option>
+                <option value="4">⭐⭐⭐⭐</option>
+                <option value="3">⭐⭐⭐</option>
+                <option value="2">⭐⭐</option>
+                <option value="1">⭐</option>
+            </select><br><br>
+
+            <textarea name="comment" placeholder="Write feedback..." required></textarea><br><br>
+
+            <button class="chat-btn">Submit</button>
+        </form>
+    </div>
+
+{% elif not chat_exists %}
+    <p style="text-align:center;color:red;">Chat before giving feedback</p>
+
+{% elif already_reviewed %}
+    <p style="text-align:center;color:green;">You already reviewed</p>
+{% endif %}
+
+</div>
+
+<!-- REVIEWS -->
+<h3 style="text-align:center;">Reviews</h3>
+
+<div class="review-box">
+{% for r in reviews %}
+    <div class="review">
+        <b>{{ r.reviewer }}</b> ⭐{{ r.rating }} <br>
+        "{{ r.comment }}" <br><br>
+
+        👍 {{ r.likes }} 
+        <a href="/like/{{ r.id }}">Like</a>
+
+        👎 {{ r.dislikes }} 
+        <a href="/dislike/{{ r.id }}">Dislike</a>
+
+        <br><small>{{ r.time }}</small>
+    </div>
+{% endfor %}
+</div>
+
+</body>
+</html>

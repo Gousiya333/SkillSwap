@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bookings</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background: linear-gradient(to right,#eef2f3,#dfe9f3);
+    margin:0;
+    padding:20px;
+}
+
+h2{
+    text-align:center;
+    color:#344e41;
+}
+
+.container{
+    width:80%;
+    margin:auto;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin:15px 0;
+    border-radius:10px;
+    box-shadow:0px 5px 12px rgba(0,0,0,0.1);
+}
+
+.btn{
+    padding:6px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin-right:5px;
+    color:white;
+}
+
+.accept{
+    background:#84a98c;
+}
+
+.reject{
+    background:#e63946;
+}
+
+.status{
+    padding:5px 10px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.pending{
+    background:#f4a261;
+    color:white;
+}
+
+.join-btn{
+    display:inline-block;
+    margin-top:10px;
+    padding:10px 18px;
+    background:#84a98c;
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.join-btn:hover{
+    background:#52796f;
+}
+
+.meeting-text{
+    color:green;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.accepted{
+    background:#2a9d8f;
+    color:white;
+}
+
+.rejected{
+    background:#e63946;
+    color:white;
+}
+
+.confirmed{
+    color:green;
+    font-weight:bold;
+}
+
+.waiting{
+    color:orange;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>📅 My Bookings</h2>
+
+<div class="container">
+
+{% if bookings %}
+
+    {% for b in bookings %}
+
+    <div class="card">
+
+        <p>
+            <b>From:</b>
+            {{ b.sender_name }}
+        </p>
+
+        <p>
+            <b>Date:</b>
+            {{ b.date }}
+        </p>
+
+        <p>
+            <b>Time:</b>
+            {{ b.time }}
+        </p>
+
+        <p>
+            <b>Status:</b>
+
+            <span class="status {{ b.status|lower }}">
+                {{ b.status }}
+            </span>
+        </p>
+
+        <p>
+            <b>Receiver:</b>
+
+            <span class="status {{ b.receiver_status }}">
+                {{ b.receiver_status }}
+            </span>
+        </p>
+
+        <p>
+            <b>Admin:</b>
+
+            <span class="status {{ b.admin_status }}">
+                {{ b.admin_status }}
+            </span>
+        </p>
+
+        <p><b>Mode:</b> {{ b.mode }}</p>
+{% if b.mode == "Offline" %}
+    <p><strong>Location:</strong> {{ b.location }}</p>
+{% endif %}
+
+{% if b.mode == "Online" %}
+
+    {% if session["user_id"] == b.receiver_id %}
+
+        <a href="{{ b.meeting_link }}" target="_blank" class="join-btn">
+            Join Session
+        </a>
+
+    {% else %}
+
+        <p class="meeting-text">
+            ✅ Meeting Link Shared
+        </p>
+
+    {% endif %}
+
+{% endif %}
+
+        {% if b.booking_confirmed %}
+
+            <p class="confirmed">
+                ✔ Booking Confirmed
+            </p>
+
+        {% else %}
+
+            <p class="waiting">
+                ⏳ Pending Approval
+            </p>
+
+        {% endif %}
+
+        <!-- RECEIVER ACTIONS -->
+        {% if b.receiver_id == session.get("user_id")
+              and b.receiver_status == 'pending' %}
+
+            <a href="/receiver-action/{{ b.id }}/accept">
+                <button class="btn accept">
+                    ✔ Accept
+                </button>
+            </a>
+
+            <a href="/receiver-action/{{ b.id }}/reject">
+                <button class="btn reject">
+                    ✖ Reject
+                </button>
+            </a>
+
+        {% endif %}
+
+        <!-- ADMIN ACTIONS -->
+        {% if session.get("admin")
+              and b.receiver_status == 'accepted'
+              and b.admin_status == 'pending' %}
+
+            <a href="/admin-action/{{ b.id }}/accept">
+                <button class="btn accept">
+                    ✔ Final Approve
+                </button>
+            </a>
+
+            <a href="/admin-action/{{ b.id }}/reject">
+                <button class="btn reject">
+                    ✖ Reject
+                </button>
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p style="text-align:center;">
+        No bookings found 📭
+    </p>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>

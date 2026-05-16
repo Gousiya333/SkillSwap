@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+/* Logo */
+.logo {
+    display: block;
+    margin: -25px auto;
+    width: 300px;
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    color: #2f3e46;
+}
+
+/* Section */
+.section {
+    width: 85%;
+    margin: 25px auto;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 12px;
+    box-shadow: 0px 5px 12px rgba(0,0,0,0.1);
+}
+
+/* Buttons */
+.btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+/* Colors */
+.delete { background: #e63946; color: white; }
+.accept { background: #2a9d8f; color: white; }
+.reject { background: #e76f51; color: white; }
+
+/* Status */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: white;
+    font-size: 12px;
+}
+
+.pending { background: #f4a261; }
+.accepted { background: #2a9d8f; }
+.rejected { background: #e63946; }
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h3 id="adminNotif"
+    style="text-align:center; color:#e76f51;">
+
+{% if notif > 0 %}
+    🔔 Pending Approvals: {{ notif }}
+{% endif %}
+
+</h3>
+
+<!-- ✅ CENTER LOGO -->
+<img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+
+<h1> Admin Control Panel</h1>
+
+<!-- 👤 USERS -->
+<div class="section">
+<h2>👤 Users</h2>
+
+{% for u in users %}
+<div class="card">
+    <b>{{ u.username }}</b><br>
+    Has: {{ u.have }} | Wants: {{ u.want }}
+
+    <br><br>
+
+    <!-- DELETE BUTTON -->
+    <a href="/admin/delete/{{ u.id }}">
+        <button class="btn delete"> Delete</button>
+    </a>
+</div>
+{% endfor %}
+
+</div>
+
+<!-- 💬 CHATS -->
+<div class="section">
+<h2>💬 Live Chats</h2>
+
+{% for m in messages %}
+<div class="card">
+    <b>{{ m.sender }}</b>: {{ m.text }}<br>
+    <small>{{ m.time }}</small>
+</div>
+{% endfor %}
+
+</div>
+
+<!-- 📅 BOOKINGS -->
+<div class="section">
+<h2>📅 Session Bookings</h2>
+
+{% for b in bookings %}
+<div class="card">
+
+    <p><b>From:</b> {{ b.sender_name }}</p>
+    <p><b>To:</b> {{ b.receiver_name }}</p>
+    <p><b>Date:</b> {{ b.date }} | <b>Time:</b> {{ b.time }}</p>
+
+    <p>
+        Receiver:
+        <span class="status {{ b.receiver_status }}">
+            {{ b.receiver_status }}
+        </span>
+    </p>
+
+    <p>
+        Admin:
+        <span class="status {{ b.admin_status }}">
+            {{ b.admin_status }}
+        </span>
+    </p>
+
+
+    <!-- ✅ ADMIN APPROVAL BUTTONS -->
+{% if b.receiver_status|lower == 'accepted' and b.admin_status|lower == 'pending' %}
+        
+        <a href="/admin-action/{{ b.id }}/accept">
+            <button class="btn accept">✔ Approve</button>
+        </a>
+
+        <a href="/admin-action/{{ b.id }}/reject">
+            <button class="btn reject">✖ Reject</button>
+        </a>
+
+    {% endif %}
+
+</div>
+{% endfor %}
+
+</div>
+<script>
+setInterval(() => {
+    location.reload();
+}, 5000);
+</script>
+
+<div class="section">
+<h2>📊 Booking Analytics</h2>
+<canvas id="chart" height="100"></canvas>
+</div>
+
+<script>
+let dates = [];
+let counts = [];
+
+{% set stats = {} %}
+{% for b in bookings %}
+    {% if stats[b.date] %}
+        {% set _ = stats.update({b.date: stats[b.date] + 1}) %}
+    {% else %}
+        {% set _ = stats.update({b.date: 1}) %}
+    {% endif %}
+{% endfor %}
+
+{% for k,v in stats.items() %}
+dates.push("{{ k }}");
+counts.push({{ v }});
+{% endfor %}
+
+new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+        labels: dates,
+        datasets: [{
+            label: "Bookings per Day",
+            data: counts
+        }]
+    }
+});
+</script>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+<script>
+
+const socket = io();
+
+socket.on("admin_booking_notification", function(data){
+
+    let adminNotif =
+        document.getElementById("adminNotif");
+
+    adminNotif.innerHTML =
+        "🔔 New Pending Approval";
+
+});
+
+</script>
+
+</body>
+</html>

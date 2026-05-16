@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat - SkillSwap</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+.navbar {
+    background: #2f3e46;
+    padding: 15px;
+    text-align: center;
+}
+
+.navbar a {
+    color: #cad2c5;
+    margin: 15px;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.navbar a:hover {
+    color: white;
+}
+
+.container {
+    width: 420px;
+    margin: 40px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #2c3e50;
+}
+
+.chat-box {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+.message {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    width: fit-content;
+    max-width: 75%;
+}
+
+.sent {
+    background: #84a98c;
+    color: white;
+    margin-left: auto;
+}
+
+.received {
+    background: #e0f2fe;
+}
+
+.time {
+    font-size: 11px;
+    display: block;
+    margin-top: 5px;
+    text-align: right;
+}
+
+form {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+input[name="message"] {
+    width: 75%;
+    padding: 8px;
+}
+
+button {
+    padding: 8px 12px;
+    background: #84a98c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+    <a href="/">Home</a>
+
+    {% if session.get("user") %}
+        <a href="/users">Users</a>
+        <a href="/logout">Logout</a>
+    {% endif %}
+</div>
+
+<div class="container">
+    <h2>Chat with {{ user.username }}</h2>
+
+    <div class="chat-box" id="chat-box">
+
+        {% for m in messages %}
+        <div class="message {% if m.sender == session.get('user') %}sent{% else %}received{% endif %}">
+            <b>{{ m.sender }}</b><br>
+            {{ m.text }}
+            <span class="time">{{ m.time }}</span>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <form method="POST">
+        <input type="text" name="message" placeholder="Type message..." required>
+        <button type="submit">Send</button>
+    </form>
+</div>
+
+<!-- AUTO SCROLL -->
+<script>
+let chatBox = document.getElementById("chat-box");
+chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+
+<!-- SOCKET -->
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+<script>
+const socket = io();
+
+// join room
+socket.emit("join", {
+    user_id: "{{ session['user_id'] }}"
+});
+
+// 🔔 RECEIVE MESSAGE
+socket.on("new_message", function(data) {
+
+    let chatBox = document.getElementById("chat-box");
+
+    let msg = document.createElement("div");
+    msg.className = "message received";
+
+    msg.innerHTML = `
+        <b>${data.sender}</b><br>
+        ${data.message}
+        <span class="time">now</span>
+    `;
+
+    chatBox.appendChild(msg);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // 🔊 SOUND
+    new Audio("/static/notify.mp3").play().catch(()=>{});
+
+    // 🚨 ALERT (if not same chat)
+    if (window.location.pathname !== "/chat/" + data.sender_id) {
+        alert("💬 New message from " + data.sender);
+    }
+});
+
+// 📅 BOOKING
+socket.on("booking_request", function(data) {
+    alert("📅 Booking request from " + data.sender);
+});
+</script>
+
+<!-- CLEAR NOTIFICATION -->
+<script>
+fetch("/clear-notification");
+</script>
+
+</body>
+</html>

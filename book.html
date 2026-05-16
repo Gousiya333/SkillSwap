@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Session</title>
+</head>
+
+<body style="font-family:Arial; background:#eef2f3; text-align:center;">
+
+<h2>Book Session with {{ user.username }}</h2>
+
+<form method="POST">
+
+    <input type="date" name="date" required><br><br>
+
+    <input type="time" name="time" required><br><br>
+
+   <label>Select Mode</label><br>
+
+<select name="mode" id="mode" onchange="toggleFields()" required>
+    <option value="">Select Mode</option>
+    <option value="Online">Online</option>
+    <option value="Offline">Offline</option>
+</select>
+
+<br><br>
+
+<!-- ONLINE FIELD -->
+<div id="meetingBox" style="display:none;">
+
+    <label>Paste Meeting Link</label><br>
+
+    <input type="text"
+           name="meeting_link"
+           placeholder="Paste Zoom/Google Meet link">
+
+</div>
+
+<!-- OFFLINE FIELD -->
+<div id="locationBox" style="display:none;">
+
+    <label>Enter Location</label><br>
+
+    <input type="text"
+           name="location"
+           placeholder="Enter meeting location">
+
+</div>
+
+    <button style="padding:10px 20px; background:#84a98c; color:white;
+border:none; border-radius:8px;">
+        Confirm Booking
+    </button>
+
+</form>
+<script>
+
+function toggleFields() {
+
+    let mode = document.getElementById("mode").value;
+
+    let meetingBox = document.getElementById("meetingBox");
+    let locationBox = document.getElementById("locationBox");
+
+    // HIDE BOTH FIRST
+    meetingBox.style.display = "none";
+    locationBox.style.display = "none";
+
+    // ONLINE
+    if (mode === "Online") {
+        meetingBox.style.display = "block";
+    }
+
+    // OFFLINE
+    else if (mode === "Offline") {
+        locationBox.style.display = "block";
+    }
+}
+
+</script>
+
+</body>
+</html>

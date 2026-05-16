@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background:#eaf0f6;
+    font-family:Arial;
+}
+
+/* LOGO */
+.logo{
+    width:500px;
+    animation: zoom 2s ease;
+}
+
+/* TEXT */
+h1{
+    margin-top:15px;
+    color:#2f3e46;
+    font-size:40px;
+}
+
+/* LOADING BAR */
+.loader-container{
+    width:250px;
+    height:8px;
+    background:#d6d6d6;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:25px;
+}
+
+.loader-bar{
+    height:100%;
+    width:0%;
+    background:#84a98c;
+    border-radius:20px;
+    animation: loading 3s linear forwards;
+}
+
+@keyframes loading{
+    0%{
+        width:0%;
+    }
+    100%{
+        width:100%;
+    }
+}
+
+@keyframes zoom{
+    0%{
+        transform:scale(0.5);
+        opacity:0;
+    }
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+</style>
+
+<!-- AUTO REDIRECT -->
+<script>
+setTimeout(function(){
+    window.location.href="/home-page";
+},3000);
+</script>
+
+</head>
+
+<body>
+
+<img src="{{ url_for('static', filename='logo.png') }}"
+     class="logo">
+
+<h1>SkillSwap</h1>
+
+<div class="loader-container">
+    <div class="loader-bar"></div>
+</div>
+
+</body>
+</html>

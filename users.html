@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap - Users</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    margin: 0;
+}
+
+/* Navbar */
+.navbar {
+    background: #2f3e46;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    flex-wrap: wrap;
+}
+ 
+.logo {
+    width: 140px;
+    height: auto;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+}
+
+ .navbar a {
+    color: #cad2c5;
+    margin: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+.navbar a:hover {
+    color: white;
+}
+
+/* Logo */
+.logo {
+    width: 50px;
+    vertical-align: middle;
+    margin-right: 15px;
+}
+
+/* Hero */
+.hero {
+    text-align: center;
+    padding: 30px;
+    color: #2c3e50;
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    color: #344e41;
+}
+
+/* Container */
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Card */
+.card {
+    background: rgba(255,255,255,0.95);
+    padding: 20px;
+    margin: 15px;
+    width: 260px;
+    border-radius: 15px;
+    box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+    text-align: center;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+/* Profile Image */
+.profile-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.username {
+    margin-bottom: 10px;
+}
+
+.skills {
+    text-align: left;
+    margin-top: 10px;
+}
+
+.skills p {
+    margin: 7px 0;
+}
+
+/* Tags */
+.tag {
+    background: #dbeafe;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Matches */
+.match {
+    background: #e9f5db;
+    color: #344e41;
+    padding: 10px;
+    margin: 10px auto;
+    width: 60%;
+    border-radius: 8px;
+    text-align: center;
+    border-left: 5px solid #84a98c;
+}
+
+/* Search */
+.search-box {
+    text-align: center;
+    margin: 20px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 250px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.search-box button {
+    padding: 10px 15px;
+    border: none;
+    background: #84a98c;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.search-box button:hover {
+    background: #52796f;
+}
+
+/* Buttons */
+.chat-btn {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.chat-btn:hover {
+    background: #1d4ed8;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+
+    <!-- 🔵 LEFT: PROFILE -->
+    <div style="display:flex; align-items:center; width:33%;">
+
+        {% if session.get("user") %}
+
+            {% if session.get("image") %}
+                <img src="{{ url_for('static', filename='uploads/' + session.get('image')) }}"
+                     style="width:35px; height:35px; border-radius:50%; margin-right:8px;">
+            {% else %}
+                <img src="https://via.placeholder.com/35"
+                     style="border-radius:50%; margin-right:8px;">
+            {% endif %}
+
+            <span style="color:white;">
+                {{ session.get("user") }}
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <!-- 🟢 CENTER: NAV LINKS -->
+    <div style="display:flex; justify-content:center; width:33%;">
+
+        <a href="/">Home</a>
+
+        {% if session.get("user") %}
+
+            <a href="/users" id="usersLink">
+                Users
+                {% if unread > 0 %}
+                    🔔 ({{ unread }})
+                {% endif %}
+            </a>
+
+            <a href="/my-bookings" id="bookingLink">
+                Bookings
+                {% if booking_notif > 0 %}
+                    🔔 ({{ booking_notif }})
+                {% endif %}
+            </a>
+
+<a href="/logout">Logout</a>
+
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+
+        <a href="/admin">Admin</a>
+
+       {% if session.get("admin") %}
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/logout">Admin Logout</a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- HERO -->
+<div class="hero">
+
+    <h1>SkillSwap</h1>
+
+    <p>Exchange skills. Learn. Grow.</p>
+
+    {% if session.get("user") %}
+        <p>
+            Welcome,
+            <b>{{ session.get("user") }}</b> 👋
+        </p>
+    {% endif %}
+
+</div>
+
+<p style="text-align:center; color:#555;">
+    Current Time: {{ time }}
+</p>
+
+<!-- SEARCH -->
+<div class="search-box">
+       
+   <form method="GET"
+      action="/users"
+      autocomplete="off">
+
+        <input type="text"
+               name="search"
+               value="{{ request.args.get('search','') }}"
+               placeholder="Search by name or skill...">
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+<h1>All Users</h1>
+
+<!-- USERS -->
+<div class="container">
+
+{% if users %}
+
+    {% for user in users %}
+
+    <div class="card">
+
+        {% if user.image %}
+
+            <img src="{{ url_for('static', filename='uploads/' + user.image) }}"
+                 class="profile-img">
+
+        {% else %}
+
+            <img src="https://via.placeholder.com/80"
+                 class="profile-img">
+
+        {% endif %}
+
+        <p class="username">
+
+            <a href="/user/{{ user.id }}"
+               style="text-decoration:none; color:#2c3e50;">
+
+                <b>{{ user.username }}</b>
+
+            </a>
+
+        </p>
+
+        <div class="skills">
+
+            <p>
+                <b>Has:</b>
+                <span class="tag">{{ user.have }}</span>
+            </p>
+
+            <p>
+                <b>Wants:</b>
+                <span class="tag">{{ user.want }}</span>
+            </p>
+
+        </div>
+
+        {% if user.id != session["user_id"]
+   and user.id in matched_user_ids %}
+
+            <a href="/chat/{{ user.id }}">
+                <button class="chat-btn">
+                    Chat
+                </button>
+            </a>
+
+            <a href="/book/{{ user.id }}">
+                <button class="chat-btn"
+                        style="background:#84a98c;">
+                    Book
+                </button>
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p style="text-align:center;">
+        No users found 😢
+    </p>
+
+{% endif %}
+
+</div>
+
+{% if not request.args.get('search') %}
+
+<!-- MATCHES -->
+<h1>Matches</h1>
+
+{% if matches %}
+
+    {% for m in matches %}
+
+        {% if m.user != m.match %}
+
+        <div class="match">
+
+            <b>{{ m.user }}</b>
+            can learn
+
+            <b>{{ m.skill }}</b>
+
+            from
+
+            <b>{{ m.match }}</b>
+
+        </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+{% else %}
+
+    <p style="text-align:center;">
+        No matches yet 🤝
+    </p>
+
+{% endif %}
+
+{% endif %}
+
+<!-- CLOCK -->
+<p id="clock" style="text-align:center;"></p>
+
+<script>
+function updateTime() {
+
+    let now = new Date();
+
+    document.getElementById("clock").innerHTML =
+        now.toLocaleString();
+}
+
+updateTime();
+
+setInterval(updateTime, 1000);
+</script>
+
+<!-- NOTIFICATION SOUND -->
+<audio id="notifSound" preload="auto">
+    <source src="{{ url_for('static', filename='notify.mp3') }}" type="audio/mpeg">
+</audio>
+
+
+<!-- SOCKET IO -->
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+<script>
+
+const socket = io();
+
+// ✅ AUDIO ELEMENT
+const notifySound =
+    document.getElementById("notifSound");
+
+
+// ✅ ENABLE SOUND AUTOMATICALLY
+document.addEventListener("click", () => {
+
+    notifySound.play()
+    .then(() => {
+
+        notifySound.pause();
+        notifySound.currentTime = 0;
+        
+        console.log("🔊 Sound Enabled");
+
+    })
+    .catch((err) => {
+
+        console.log("Sound blocked:", err);
+
+    });
+
+}, { once: true });
+
+
+// ✅ JOIN ROOM
+socket.on("connect", function() {
+    console.log("Connected:", socket.id);
+
+    socket.emit("join", {
+        user_id: "{{ session['user_id'] }}"
+    });
+
+    console.log("Joined room:", "{{ session['user_id'] }}");
+}); 
+
+// 💬 NEW MESSAGE
+socket.on("new_message", function(data) {
+
+    notifySound.currentTime = 0;
+
+    notifySound.play()
+    .then(() => {
+
+        // ✅ SOUND FIRST
+
+        setTimeout(() => {
+
+            if (
+                window.location.pathname !==
+                "/chat/" + data.sender_id
+            ) {
+
+                alert("💬 New message from " + data.sender);
+
+                let usersLink =
+                    document.getElementById("usersLink");
+
+                if (usersLink) {
+
+                    usersLink.innerHTML =
+                        "Users 🔔";
+                }
+            }
+
+        }, 300); // small delay after sound
+
+    })
+    .catch(err => console.log(err));
+
+});
+
+// 📅 BOOKING REQUEST
+socket.on("booking_request", function(data) {
+
+    console.log("🔥 BOOKING EVENT RECEIVED", data); // ✅ DEBUG
+
+    notifySound.currentTime = 0;
+    notifySound.play().catch(err => console.log(err));
+
+    alert("📅 Booking request from " + data.sender);
+
+    let bookingLink = document.getElementById("bookingLink");
+    if (bookingLink) {
+        bookingLink.innerHTML = "Bookings 🔔";
+    }
+});
+
+
+
+// 🔔 ADMIN NOTIFICATION
+socket.on("admin_booking_notification", function(data) {
+
+    notifySound.currentTime = 0;
+
+    notifySound.play()
+    .catch(err => console.log(err));
+
+    alert("🔔 " + data.message);
+});
+
+
+// ✅ ONLINE STATUS
+socket.on("user_status", function(data) {
+
+    console.log(
+        "User",
+        data.user_id,
+        data.status
+    );
+});
+
+
+</script>
+
+
+
+</body>
+</html>

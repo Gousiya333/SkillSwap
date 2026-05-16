@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+/* Navbar */
+.navbar {
+    background: #2f3e46;
+    padding: 15px;
+    text-align: center;
+}
+
+.navbar a {
+    color: #cad2c5;
+    margin: 15px;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.navbar a:hover {
+    color: white;
+}
+
+/* Hero */
+.hero {
+    text-align: center;
+    padding: 0px 20px;
+    color: #2c3e50;
+}
+
+/* LOGO */
+.home-logo{
+    width: 400px;
+    height: auto;
+    display: block;
+    margin:  auto;
+}
+
+.hero h1 {
+    font-size: 40px;
+    margin-top: -30px;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #555;
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 20px;
+    background: #84a98c;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    margin: 5px;
+    display: inline-block;
+}
+
+.btn:hover {
+    background: #52796f;
+}
+
+/* Admin Button */
+.admin-btn {
+    background: #e63946;
+}
+
+.admin-btn:hover {
+    background: #c1121f;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ✅ ONLY ONE NAVBAR -->
+<div class="navbar">
+
+    <a href="/">Home</a>
+
+    {% if session.get("user") %}
+        <a href="/users">Users</a>
+        <a href="/logout">Logout</a>
+    {% else %}
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    {% endif %}
+
+    <!-- Admin always visible -->
+    <a href="/admin">Admin</a>
+
+    {% if session.get("admin") %}
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout">Admin Logout</a>
+    {% endif %}
+</div>
+
+<!-- HERO -->
+<div class="hero">
+ 
+    <!-- LOGO -->
+<img src="{{ url_for('static', filename='logo.png') }}"
+     class="home-logo">
+
+    <h1>Welcome to SkillSwap</h1>
+    <p>Exchange skills. Learn. Grow together.</p>
+
+    {% if session.get("user") %}
+        <p>Welcome, <b>{{ session.get("user") }}</b> 👋</p>
+        <a href="/users" class="btn">Explore Users</a>
+    {% else %}
+        <a href="/register" class="btn">Get Started</a>
+    {% endif %}
+
+    <br><br>
+
+    <!-- Admin button -->
+    <a href="/admin" class="btn admin-btn">Admin Panel</a>
+</div>
+
+</body>
+</html>

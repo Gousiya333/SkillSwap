@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Ranking - SkillSwap</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+/* Navbar */
+.navbar {
+    background: #2f3e46;
+    padding: 15px;
+    text-align: center;
+}
+
+.navbar a {
+    color: #cad2c5;
+    margin: 15px;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.navbar a:hover {
+    color: white;
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    color: #344e41;
+    margin-top: 30px;
+}
+
+/* Container */
+.container {
+    width: 60%;
+    margin: 30px auto;
+}
+
+/* Skill Row */
+.skill-row {
+    background: white;
+    padding: 15px 20px;
+    margin: 12px 0;
+    border-radius: 12px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.skill-row:hover {
+    transform: scale(1.02);
+}
+
+/* Top Row */
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Rank */
+.rank {
+    font-weight: bold;
+    color: #2c3e50;
+    width: 40px;
+}
+
+/* Skill Name */
+.skill-name {
+    flex: 1;
+    font-weight: bold;
+    color: #344e41;
+}
+
+/* Count */
+.skill-count {
+    color: #555;
+}
+
+/* Progress Track */
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #ddd;
+    border-radius: 10px;
+    margin-top: 8px;
+}
+
+/* Progress Bar */
+.bar {
+    height: 100%;
+    background: #84a98c;
+    border-radius: 10px;
+}
+
+/* Empty */
+.empty {
+    text-align: center;
+    color: #555;
+    margin-top: 40px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container {
+        width: 90%;
+    }
+
+    .top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <a href="/">Home</a>
+
+    {% if session.get("user") %}
+        <a href="/users">Users</a>
+        <a href="/logout">Logout</a>
+    {% else %}
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    {% endif %}
+
+    <a href="/admin">Admin</a>
+
+    {% if session.get("admin") %}
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout">Admin Logout</a>
+    {% endif %}
+</div>
+
+<!-- TITLE -->
+<h1>📊 Skill Ranking</h1>
+
+<!-- SKILLS -->
+<div class="container">
+
+{% if skills %}
+    {% set max = skills[0].count %}
+
+    {% for s in skills %}
+    <div class="skill-row">
+
+        <div class="top">
+            <div class="rank">#{{ loop.index }}</div>
+            <div class="skill-name">{{ s.skill }}</div>
+            <div class="skill-count">{{ s.count }} users</div>
+        </div>
+
+        <!-- PROGRESS BAR -->
+        <div class="progress">
+            <div class="bar" style="width: {{ (s.count / max) * 100 }}%;"></div>
+        </div>
+
+    </div>
+    {% endfor %}
+
+{% else %}
+    <p class="empty">No skills data available 😢</p>
+{% endif %}
+
+</div>
+
+</body>
+</html>
